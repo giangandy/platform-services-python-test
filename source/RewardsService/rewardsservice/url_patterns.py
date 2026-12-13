@@ -1,6 +1,5 @@
 from handlers.rewards_handler import RewardsHandler
-from handlers.orders_handler import OrdersHandler
-from handlers.orders_handler import CustomersHandler
+from handlers.orders_handler import OrdersHandler, CustomersHandler
 
 url_patterns = [
     (r'/rewards', RewardsHandler),

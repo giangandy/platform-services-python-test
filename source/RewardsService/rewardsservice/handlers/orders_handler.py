@@ -12,12 +12,6 @@ db = client["Rewards"]
 
 class OrdersHandler(tornado.web.RequestHandler):
 
-    # temp get for testing
-    async def get(self):
-        customers = list(db.customers.find({}, {"_id": 0}))
-        self.write(json.dumps(customers))
-
-
     def calculate_customer_rewards(self, email_address, earned_reward_points):
         """
         Calculate a customer's rewards data 
@@ -29,8 +23,7 @@ class OrdersHandler(tornado.web.RequestHandler):
         Returns:
             customer_rewards_data: A dictionary of the customer's rewards data
 
-        Raises:
-            
+        Raises: None
         """
 
         # Find a customer's data and calculate total reward points
@@ -78,11 +71,10 @@ class OrdersHandler(tornado.web.RequestHandler):
         self.set_header("Content-Type", "application/json")
 
         try:
+            # Endpoint 1: Accept a customer's order data: email adresss and order total
             data = json_decode(self.request.body)
-
             email_address = data.get("email_address")
             order_total = data.get("order_total")
-
         except (ValueError, TypeError):
             self.set_status(400)
             self.write({"error": "Invalid JSON payload"})
@@ -115,6 +107,7 @@ class OrdersHandler(tornado.web.RequestHandler):
             self.write(json.dumps({"error": str(e)}))
             return
 
+        # Endpoint 1: Calculate and store the following customer rewards data into MongoDB
         db.customers.update_one(
             {"email_address": email_address},
             {"$set": customer_rewards},
@@ -125,21 +118,20 @@ class OrdersHandler(tornado.web.RequestHandler):
         self.write(json.dumps(customer_rewards))
 
 
-    async def delete(self):
-        # drop customers for testing
-        db.customers.drop()
-        self.set_status(200)
-
-
 class CustomersHandler(tornado.web.RequestHandler):
 
     async def get(self):
+
+        self.set_header("Content-Type", "application/json")
+        
         email_address = self.get_argument("email_address", None)
 
-        # Error handling for missing or invalid fields
-        if not email_address:
-            self.set_status(400)
-            self.write({"error": "email_address is required!"})
+        if email_address is None:
+
+            # Endpoint 3: Return the same rewards data as Endpoint 2 but for all customers.
+            all_customers = list(db.customers.find({}, {"_id": 0}))
+            self.set_status(200)
+            self.write(json.dumps(all_customers))
             return
 
         if not re.fullmatch(EMAIL_PATTERN, email_address):
@@ -147,11 +139,17 @@ class CustomersHandler(tornado.web.RequestHandler):
             self.write({"error": "Invalid email address format!"})
             return
 
-        customer_rewards_data = db.customers.find_one({"email_address": email_address}, {"_id": 0})
-        if not customer_rewards_data:
+        # Endpoint 2: Accept a customer's email address, and return the customer's rewards data 
+        # that was stored in Endpoint 1.
+        customer_data = db.customers.find_one(
+            {"email_address": email_address}, 
+            {"_id": 0}
+        )
+
+        if not customer_data:
             self.set_status(404)
             self.write({"error": "email_address not found!"})
             return
 
         self.set_status(200)
-        self.write(json.dumps(customer_rewards_data))
+        self.write(json.dumps(customer_data))
