@@ -18,6 +18,8 @@ Gemini 3 via Google AI Overviews
 - "how to sort json list of dictionary in python alphabetically"
 - "how to update mongodb collection in python"
 - "how can i simplify the calculate_customer_rewards function"
+- "tornado async def get an input example"
+- "mongodb find_one object is not JSON serializable error"
 
 
 ## How you used them

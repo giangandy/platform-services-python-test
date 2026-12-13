@@ -7,15 +7,14 @@ from tornado.escape import json_decode
 
 EMAIL_PATTERN = r"[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*"
 
-class OrdersHandler(tornado.web.RequestHandler):
+client = MongoClient("mongodb", 27017)
+db = client["Rewards"]
 
-    def initialize(self):
-        self.client = MongoClient("mongodb", 27017)
-        self.db = self.client["Rewards"]
+class OrdersHandler(tornado.web.RequestHandler):
 
     # temp get for testing
     async def get(self):
-        customers = list(self.db.customers.find({}, {"_id": 0}))
+        customers = list(db.customers.find({}, {"_id": 0}))
         self.write(json.dumps(customers))
 
 
@@ -35,12 +34,12 @@ class OrdersHandler(tornado.web.RequestHandler):
         """
 
         # Find a customer's data and calculate total reward points
-        customer_data = self.db.customers.find_one({"email_address": email_address})
+        customer_data = db.customers.find_one({"email_address": email_address})
         customer_current_reward_points = customer_data["reward_points"] if customer_data else 0
         customer_total_reward_points = customer_current_reward_points + earned_reward_points
 
         # Sort 'rewards' collection alphabetically by the 'tier' key
-        rewards = list(self.db.rewards.find({}, {"_id": 0}))
+        rewards = list(db.rewards.find({}, {"_id": 0}))
         rewards_sorted = sorted(rewards, key=lambda x: x["tier"])
 
         reward_tier = None
@@ -116,7 +115,7 @@ class OrdersHandler(tornado.web.RequestHandler):
             self.write(json.dumps({"error": str(e)}))
             return
 
-        self.db.customers.update_one(
+        db.customers.update_one(
             {"email_address": email_address},
             {"$set": customer_rewards},
             upsert=True
@@ -128,6 +127,31 @@ class OrdersHandler(tornado.web.RequestHandler):
 
     async def delete(self):
         # drop customers for testing
-        self.db.customers.drop()
+        db.customers.drop()
         self.set_status(200)
-        
+
+
+class CustomersHandler(tornado.web.RequestHandler):
+
+    async def get(self):
+        email_address = self.get_argument("email_address", None)
+
+        # Error handling for missing or invalid fields
+        if not email_address:
+            self.set_status(400)
+            self.write({"error": "email_address is required!"})
+            return
+
+        if not re.fullmatch(EMAIL_PATTERN, email_address):
+            self.set_status(400)
+            self.write({"error": "Invalid email address format!"})
+            return
+
+        customer_rewards_data = db.customers.find_one({"email_address": email_address}, {"_id": 0})
+        if not customer_rewards_data:
+            self.set_status(404)
+            self.write({"error": "email_address not found!"})
+            return
+
+        self.set_status(200)
+        self.write(json.dumps(customer_rewards_data))
