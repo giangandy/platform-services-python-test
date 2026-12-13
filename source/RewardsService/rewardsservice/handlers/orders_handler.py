@@ -99,13 +99,8 @@ class OrdersHandler(tornado.web.RequestHandler):
         # For each dollar a customer spends, the customer will earn 1 reward point (e.g., $100.80 -> 100 points)
         earned_reward_points = int(order_total)
 
-        try:
-            # Calculate the customer rewards data
-            customer_rewards = self.calculate_customer_rewards(email_address, earned_reward_points)
-        except ValueError as e:
-            self.set_status(500)
-            self.write(json.dumps({"error": str(e)}))
-            return
+        # Calculate the customer rewards data
+        customer_rewards = self.calculate_customer_rewards(email_address, earned_reward_points)
 
         # Endpoint 1: Calculate and store the following customer rewards data into MongoDB
         db.customers.update_one(

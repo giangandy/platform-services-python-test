@@ -20,6 +20,8 @@ Gemini 3 via Google AI Overviews
 - "how can i simplify the calculate_customer_rewards function"
 - "tornado async def get an input example"
 - "mongodb find_one object is not JSON serializable error"
+- "unit tests setup for python mongodb tornado"
+- "can i ever reach this exception?"
 
 
 ## How you used them
