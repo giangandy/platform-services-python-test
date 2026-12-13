@@ -13,6 +13,11 @@ class OrdersHandler(tornado.web.RequestHandler):
         self.client = MongoClient("mongodb", 27017)
         self.db = self.client["Rewards"]
 
+    # temp get for testing
+    async def get(self):
+        customers = list(self.db.customers.find({}, {"_id": 0}))
+        self.write(json.dumps(customers))
+
 
     def calculate_customer_rewards(self, email_address, earned_reward_points):
         """
@@ -23,17 +28,50 @@ class OrdersHandler(tornado.web.RequestHandler):
             earned_reward_points: The reward points earned by the customer
 
         Returns:
-            A dictionary of the customer's rewards data
+            customer_rewards_data: A dictionary of the customer's rewards data
 
         Raises:
             
         """
 
+        # Find a customer's data and calculate total reward points
+        customer_data = self.db.customers.find_one({"email_address": email_address})
+        customer_current_reward_points = customer_data["reward_points"] if customer_data else 0
+        customer_total_reward_points = customer_current_reward_points + earned_reward_points
+
+        # Sort 'rewards' collection alphabetically by the 'tier' key
         rewards = list(self.db.rewards.find({}, {"_id": 0}))
-        self.write(json.dumps(rewards))
+        rewards_sorted = sorted(rewards, key=lambda x: x["tier"])
 
+        reward_tier = None
+        reward_tier_name = None
+        reward_tier_points = 0
+        next_reward_tier = None
+        next_reward_tier_name = None
+        next_reward_tier_progress = None
 
+        for reward in rewards_sorted:
+            if customer_total_reward_points >= reward["points"]:
+                reward_tier = reward["tier"]
+                reward_tier_name = reward["rewardName"]
+                reward_tier_points = reward["points"]
+            else:
+                next_reward_tier = reward["tier"]
+                next_reward_tier_name = reward["rewardName"]
+                next_reward_tier_progress = (reward["points"] - customer_total_reward_points) / (reward["points"] - reward_tier_points)
+                break
 
+        customer_rewards_data = {
+            "email_address": email_address,
+            "reward_points": customer_total_reward_points,
+            "reward_tier": reward_tier,
+            "reward_tier_name": reward_tier_name,
+            "next_reward_tier": next_reward_tier,
+            "next_reward_tier_name": next_reward_tier_name,
+            "next_rewards_tier_progress": next_reward_tier_progress 
+        }
+
+        return customer_rewards_data
 
 
     async def post(self):
@@ -42,7 +80,6 @@ class OrdersHandler(tornado.web.RequestHandler):
 
         try:
             data = json_decode(self.request.body)
-            self.write({"received_data": data})
 
             email_address = data.get("email_address")
             order_total = data.get("order_total")
@@ -71,5 +108,26 @@ class OrdersHandler(tornado.web.RequestHandler):
         # For each dollar a customer spends, the customer will earn 1 reward point (e.g., $100.80 -> 100 points)
         earned_reward_points = int(order_total)
 
-        # Calculate the customer rewards data
-        customer_rewards = self.calculate_customer_rewards(email_address, earned_reward_points)       
+        try:
+            # Calculate the customer rewards data
+            customer_rewards = self.calculate_customer_rewards(email_address, earned_reward_points)
+        except ValueError as e:
+            self.set_status(500)
+            self.write(json.dumps({"error": str(e)}))
+            return
+
+        self.db.customers.update_one(
+            {"email_address": email_address},
+            {"$set": customer_rewards},
+            upsert=True
+        )
+
+        self.set_status(200)
+        self.write(json.dumps(customer_rewards))
+
+
+    async def delete(self):
+        # drop customers for testing
+        self.db.customers.drop()
+        self.set_status(200)
+        

@@ -15,6 +15,10 @@ Gemini 3 via Google AI Overviews
 - "python regex to check if string is valid email address"
 - "mongodb commands"
 - "http status codes"
+- "how to sort json list of dictionary in python alphabetically"
+- "how to update mongodb collection in python"
+- "how can i simplify the calculate_customer_rewards function"
+
 
 ## How you used them
 <!-- e.g., scaffolding, debugging, writing tests -->
