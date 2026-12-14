@@ -10,6 +10,8 @@ Gemini 3 via Google AI Overviews
 
 ## Prompts
 <!-- Paste key prompts, or link to / attach a conversation export -->
+
+RewardsService
 - "tornado.web.RequestHandler class setup"
 - "standard python docstring format"
 - "python regex to check if string is valid email address"
@@ -23,15 +25,21 @@ Gemini 3 via Google AI Overviews
 - "unit tests setup for python mongodb tornado"
 - "can i ever reach this exception?"
 
+RewardsUI
+- gave the 'Instructions' along with rewards_service_client.py, index.html, and views.py
+
 
 ## How you used them
 <!-- e.g., scaffolding, debugging, writing tests -->
 - scaffolding
 - debugging
+- writing tests
 - setting up rancher desktop and docker
 - learning tornado and mongodb
 - general questions
+- modifying the dashboard
 
 ## What you changed or rejected
 <!-- Where did you override or correct the AI's output? -->
 - the variable names used in the AI examples
+- the styling of the dashboard
