@@ -71,7 +71,7 @@ class OrdersHandler(tornado.web.RequestHandler):
         self.set_header("Content-Type", "application/json")
 
         try:
-            # Endpoint 1: Accept a customer's order data: email adresss and order total
+            # Endpoint 1: Accept a customer's order data: email address and order total
             data = json_decode(self.request.body)
             email_address = data.get("email_address")
             order_total = data.get("order_total")
