@@ -1,63 +1,334 @@
-<html>
+<!DOCTYPE html>
+<html lang="en">
 <head>
+    <meta charset="UTF-8">
+    <title>Rewards Dashboard</title>
+    <script>
+        (function() {
+            const savedTheme = localStorage.getItem('theme') || 'dark';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+        })();
+    </script>
+    <style>
+        :root {
+            --bg-body: #0f172a;
+            --text-main: #e2e8f0;
+            --text-heading: #f8fafc;
+            --text-muted: #94a3b8;
+            --bg-card: #1e293b;
+            --border-color: #334155;
+            --th-bg: #0f172a;
+            --row-even: #253347;
+            --row-hover: #2d3d54;
+            --input-bg: #0f172a;
+            --input-border: #475569;
+            --primary: #0284c7;
+            --primary-hover: #0369a1;
+            --secondary: #475569;
+            --secondary-hover: #334155;
+            --err-bg: #450a0a;
+            --err-text: #fecaca;
+            --err-border: #991b1b;
+            --warn-bg: #422006;
+            --warn-text: #fef08a;
+            --warn-border: #854d0e;
+        }
+
+        [data-theme="light"] {
+            --bg-body: #f5f7fa;
+            --text-main: #2c3e50;
+            --text-heading: #1a252f;
+            --text-muted: #64748b;
+            --bg-card: #ffffff;
+            --border-color: #cbd5e1;
+            --th-bg: #ecf0f1;
+            --row-even: #f9fbfc;
+            --row-hover: #f1f5f9;
+            --input-bg: #ffffff;
+            --input-border: #bdc3c7;
+            --primary: #2980b9;
+            --primary-hover: #1f6391;
+            --secondary: #7f8c8d;
+            --secondary-hover: #636e72;
+            --err-bg: #fadbd8;
+            --err-text: #78281f;
+            --err-border: #f5b7b1;
+            --warn-bg: #fcf3cf;
+            --warn-text: #7d6608;
+            --warn-border: #f9e79f;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 25px;
+            transition: background-color 0.2s, color 0.2s;
+        }
+        .header-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+        h1 {
+            color: var(--text-heading);
+            margin: 0;
+        }
+        .theme-toggle {
+            background-color: var(--bg-card);
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            padding: 8px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 13px;
+        }
+        .theme-toggle:hover {
+            border-color: var(--primary);
+        }
+        .section-box {
+            background: var(--bg-card);
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.12);
+        }
+        h2 {
+            margin-top: 0;
+            color: var(--text-heading);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        th, td {
+            border: 1px solid var(--border-color);
+            padding: 10px 12px;
+            text-align: left;
+        }
+        th {
+            background-color: var(--th-bg);
+            color: var(--text-muted);
+            font-weight: bold;
+            text-transform: uppercase;
+            font-size: 12px;
+            letter-spacing: 0.05em;
+        }
+        tr:nth-child(even) {
+            background-color: var(--row-even);
+        }
+        tr:hover {
+            background-color: var(--row-hover);
+        }
+        .form-group {
+            margin-bottom: 12px;
+        }
+        label {
+            display: inline-block;
+            width: 170px;
+            font-weight: bold;
+        }
+        input[type="text"], input[type="email"], input[type="number"] {
+            background-color: var(--input-bg);
+            color: var(--text-main);
+            padding: 7px 10px;
+            border: 1px solid var(--input-border);
+            border-radius: 4px;
+            width: 240px;
+            margin-right: 8px;
+        }
+        input[type="text"]:focus, input[type="email"]:focus, input[type="number"]:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+        input[type="submit"], .btn-clear {
+            background-color: var(--primary);
+            color: #ffffff;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            text-decoration: none;
+            font-size: 14px;
+        }
+        input[type="submit"]:hover {
+            background-color: var(--primary-hover);
+        }
+        .btn-clear {
+            background-color: var(--secondary);
+        }
+        .btn-clear:hover {
+            background-color: var(--secondary-hover);
+        }
+        .alert-error {
+            background-color: var(--err-bg);
+            color: var(--err-text);
+            border: 1px solid var(--err-border);
+            padding: 12px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+        .alert-warning {
+            background-color: var(--warn-bg);
+            color: var(--warn-text);
+            border: 1px solid var(--warn-border);
+            padding: 12px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+    </style>
 </head>
 <body>
-    <h1>Welcome to the Rewards Dashboard</h1>
-    <div>
+    <div class="header-bar">
+        <h1>Welcome to the Rewards Dashboard</h1>
+        <button type="button" id="themeToggle" class="theme-toggle">Light Mode</button>
+    </div>
+
+    {% if error_message %}
+        <div class="alert-error">{{ error_message }}</div>
+    {% endif %}
+
+    {% if warning_message %}
+        <div class="alert-warning">{{ warning_message }}</div>
+    {% endif %}
+
+    <div class="section-box">
         <h2>Reward Tiers</h2>
-        <table border="1">
-            <tr>
-                <th>Rewards Tier<th>
-                <th>Reward Points</th>
-                <th>Rewards Tier Name</th>
-            </tr>
-            {% for reward in rewards_data %}
-                <tr>
-                    <td>{{ reward.tier }}<td>
-                    <td>{{ reward.points }}</td>
-                    <td>{{ reward.rewardName }}</td>
-                </tr>
-            {% endfor %}
-        </table>
-        <hr>
-    </div>
-    <div>
-        <h2>Add orders</h2>
-        <form>
-            <label>Enter email address: </label><input type="text"/><br>
-            <label>Enter order total: </label><input type="text"/><input type="button" value="Submit Order"/>
-        </form>
-        <hr>
-    </div>
-    <div>
-        <h2>User Rewards</h2>
-        <form>
-            <label>Email address: </label><input type="text"/><input type="button" value="Search"/>
-        </form>
-        <table border="1">
+        <table>
             <thead>
-            <tr>
-                <th>Email Address</th>
-                <th>Reward Points</th>
-                <th>Reward Tier</th>
-                <th>Reward Tier Name</th>
-                <th>Next Reward Tier</th>
-                <th>Next Reward Tier Name</th>
-                <th>Next Reward Tier Progress</th>
-            </tr>
+                <tr>
+                    <th>Rewards Tier</th>
+                    <th>Reward Points</th>
+                    <th>Rewards Tier Name</th>
+                </tr>
             </thead>
             <tbody>
-                <tr>
-                    <td>customer01@gmail.com</td>
-                    <td>100</td>
-                    <td>A</td>
-                    <td>5% off purchase</td>
-                    <td>B</td>
-                    <td>10% off purchase</td>
-                    <td>50%</td>
-                </tr>
+                {% for reward in rewards_data %}
+                    <tr>
+                        <td>{{ reward.tier }}</td>
+                        <td>{{ reward.points }}</td>
+                        <td>{{ reward.rewardName }}</td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="3">No reward tiers found.</td>
+                    </tr>
+                {% endfor %}
             </tbody>
         </table>
     </div>
+
+    <div class="section-box">
+        <h2>Add orders</h2>
+        <form method="POST" action="/rewards/">
+            {% csrf_token %}
+            <div class="form-group">
+                <label>Enter email address: </label>
+                <input type="email" name="email_address" required />
+            </div>
+            <div class="form-group">
+                <label>Enter order total: </label>
+                <input type="number" name="order_total" step="0.01" min="0" required />
+                <input type="submit" value="Submit Order" />
+            </div>
+        </form>
+    </div>
+
+    <div class="section-box">
+        <h2>User Rewards</h2>
+        <form method="GET" action="/rewards/">
+            <label>Email address: </label>
+            <input type="text" name="email_address" value="{{ search_email }}" />
+            <input type="submit" value="Search" />
+            {% if search_email %}
+                <a href="/rewards/" class="btn-clear">Clear</a>
+            {% endif %}
+        </form>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Email Address</th>
+                    <th>Reward Points</th>
+                    <th>Reward Tier</th>
+                    <th>Reward Tier Name</th>
+                    <th>Next Reward Tier</th>
+                    <th>Next Reward Tier Name</th>
+                    <th>Next Reward Tier Progress</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in user_rewards %}
+                    <tr>
+                        <td>{{ user.email_address }}</td>
+                        <td>{{ user.reward_points }}</td>
+                        <td>{{ user.reward_tier|default:"None" }}</td>
+                        <td>{{ user.reward_tier_name|default:"None" }}</td>
+                        <td>{{ user.next_reward_tier|default:"N/A" }}</td>
+                        <td>{{ user.next_reward_tier_name|default:"N/A" }}</td>
+                        <td>{{ user.formatted_progress }}</td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="7">No user rewards data available.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        // 1. Restore scroll position immediately after page reload (Submit Order / Search / Clear)
+        window.addEventListener('DOMContentLoaded', function() {
+            const savedScroll = sessionStorage.getItem('scrollPos');
+            if (savedScroll !== null) {
+                window.scrollTo(0, parseInt(savedScroll, 10));
+                sessionStorage.removeItem('scrollPos');
+            }
+        });
+
+        // 2. Save scroll position before any form submits (Submit Order / Search)
+        document.querySelectorAll('form').forEach(function(form) {
+            form.addEventListener('submit', function() {
+                sessionStorage.setItem('scrollPos', window.scrollY);
+            });
+        });
+
+        // 3. Save scroll position when clicking the Clear button
+        document.querySelectorAll('.btn-clear').forEach(function(btn) {
+            btn.addEventListener('click', function() {
+                sessionStorage.setItem('scrollPos', window.scrollY);
+            });
+        });
+
+        // 4. Dark / Light Mode toggle without jumping to top
+        const toggleBtn = document.getElementById('themeToggle');
+        function updateButtonLabel(theme) {
+            toggleBtn.textContent = theme === 'dark' ? 'Light Mode' : 'Dark Mode';
+        }
+
+        const currentTheme = document.documentElement.getAttribute('data-theme') || 'dark';
+        updateButtonLabel(currentTheme);
+
+        toggleBtn.addEventListener('click', function(event) {
+            event.preventDefault();
+            const active = document.documentElement.getAttribute('data-theme');
+            const next = active === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', next);
+            localStorage.setItem('theme', next);
+            updateButtonLabel(next);
+        });
+    </script>
 </body>
 </html>
